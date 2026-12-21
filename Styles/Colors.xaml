@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Couleurs par défaut (thème sombre). Theme.Apply les remplace au démarrage
+         selon le thème clair/sombre du réglage. -->
+    <SolidColorBrush x:Key="Bg" Color="#FF202020"/>
+    <SolidColorBrush x:Key="FooterBg" Color="#FF1A1A1A"/>
+    <SolidColorBrush x:Key="Edge" Color="#2EFFFFFF"/>
+    <SolidColorBrush x:Key="Sheen" Color="#14FFFFFF"/>
+    <SolidColorBrush x:Key="SearchBorder" Color="#24FFFFFF"/>
+    <SolidColorBrush x:Key="Fg" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="SubFg" Color="#FFB4B4B4"/>
+    <SolidColorBrush x:Key="Hover" Color="#14FFFFFF"/>
+    <SolidColorBrush x:Key="Pressed" Color="#0AFFFFFF"/>
+    <SolidColorBrush x:Key="Selected" Color="#1FFFFFFF"/>
+    <SolidColorBrush x:Key="Card" Color="#0DFFFFFF"/>
+    <SolidColorBrush x:Key="Line" Color="#1AFFFFFF"/>
+    <SolidColorBrush x:Key="SearchBg" Color="#1AFFFFFF"/>
+    <SolidColorBrush x:Key="MenuBg" Color="#FF2B2B2B"/>
+    <SolidColorBrush x:Key="Thumb" Color="#50FFFFFF"/>
+    <SolidColorBrush x:Key="Accent" Color="#FFE52B3A"/>
+    <SolidColorBrush x:Key="AccentText" Color="#FFF18A93"/>
+    <SolidColorBrush x:Key="SolidBg" Color="#FF1F1F22"/>
+    <SolidColorBrush x:Key="BarTint" Color="#C4141418"/>
+    <SolidColorBrush x:Key="GlassCardBg" Color="#18FFFFFF"/>
+    <SolidColorBrush x:Key="GlassCardEdge" Color="#24FFFFFF"/>
+    <SolidColorBrush x:Key="GlassPanelEdge" Color="#2EFFFFFF"/>
+    <SolidColorBrush x:Key="BarSheen" Color="#0FFFFFFF"/>
+    <SolidColorBrush x:Key="SliderTrack" Color="#24FFFFFF"/>
+    <SolidColorBrush x:Key="SliderFill" Color="#FFFFFFFF"/>
+</ResourceDictionary>
