@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- API Windows 10/11 (lecteur multimédia, Wi-Fi, Bluetooth) -->
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\newback.ico</ApplicationIcon>
+    <AssemblyName>newback</AssemblyName>
+    <RootNamespace>LightStart</RootNamespace>
+    <StartupObject>LightStart.Program</StartupObject>
+    <!-- le projet de tests et les fichiers produits ne font pas partie de l'appli -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests\**;tests-setup\**;installer\**;publish\**;setup\**</DefaultItemExcludes>
+    <Product>newback</Product>
+    <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
+    <!-- pas d'instrumentation du JIT : moins de mémoire et de travail en arrière-plan -->
+    <TieredPGO>false</TieredPGO>
+    <!-- pas de fichiers de débogage dans la version publiée -->
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- Légèreté : ramasse-miettes économe (poste de travail, sans serveur, mémoire compactée) -->
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- WPF gère le DPI via app.manifest ; cet avertissement ne concerne que WinForms -->
+    <NoWarn>$(NoWarn);WFAC010;WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Logo.png" />
+    <InternalsVisibleTo Include="newback.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- recherche de fichiers dans l'index de Windows (menu Démarrer) -->
+    <PackageReference Include="System.Data.OleDb" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
+  </ItemGroup>
+
+</Project>
