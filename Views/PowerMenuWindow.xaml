@@ -1,0 +1,150 @@
+<local:GlassPanel x:Class="LightStart.PowerMenuWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:LightStart"
+        Title="Menu rapide"
+        Width="268" Height="560"
+        WindowStyle="None" ResizeMode="CanResize" ShowInTaskbar="False" Topmost="True"
+        WindowStartupLocation="Manual" ShowActivated="True"
+        Background="Transparent" UseLayoutRounding="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
+        Foreground="{DynamicResource Fg}"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome GlassFrameThickness="-1" CaptionHeight="0" ResizeBorderThickness="0"
+                      CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <local:GlassPanel.Resources>
+        <!-- Une ligne du menu : icône + texte (Tag = commande) -->
+        <Style x:Key="MenuRow" TargetType="Button" BasedOn="{StaticResource Flat}">
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="Margin" Value="0,1"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        </Style>
+        <Style x:Key="RowIcon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
+        </Style>
+        <Style x:Key="GroupTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource SubFg}"/>
+            <Setter Property="Margin" Value="10,10,0,4"/>
+        </Style>
+        <Style x:Key="PowerButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Width" Value="42"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+            <Setter Property="FontSize" Value="15"/>
+        </Style>
+    </local:GlassPanel.Resources>
+
+    <Grid ClipToBounds="True">
+        <Canvas x:Name="GlassLayer" IsHitTestVisible="False">
+            <Image x:Name="GlassImage" Stretch="Fill" RenderOptions.BitmapScalingMode="LowQuality"/>
+        </Canvas>
+        <Border x:Name="GlassTint" Background="{DynamicResource Bg}" IsHitTestVisible="False"/>
+        <Border x:Name="GlassSheen" IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#1AFFFFFF" Offset="0"/><GradientStop Color="#00FFFFFF" Offset="0.4"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Border x:Name="GlassEdge" BorderBrush="{DynamicResource GlassPanelEdge}" BorderThickness="1" CornerRadius="8"
+                IsHitTestVisible="False"/>
+
+        <Border x:Name="Root" Background="Transparent" VerticalAlignment="Top">
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="RootTranslate"/>
+            </Border.RenderTransform>
+            <!-- petit écran : on fait défiler, la rangée du bas reste accessible -->
+            <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <StackPanel Margin="10,6,10,12">
+
+                <TextBlock Style="{StaticResource GroupTitle}" Text="Système"/>
+                <Border Style="{StaticResource GlassCard}" Padding="4">
+                    <StackPanel>
+                        <Button Style="{StaticResource MenuRow}" Tag="apps" Click="Item_Click">
+                            <DockPanel><TextBlock Style="{StaticResource RowIcon}" Text="&#xE71D;"/><TextBlock Text="Applications installées"/></DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource MenuRow}" Tag="power" Click="Item_Click">
+                            <DockPanel><TextBlock Style="{StaticResource RowIcon}" Text="&#xE945;"/><TextBlock Text="Alimentation"/></DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource MenuRow}" Tag="system" Click="Item_Click">
+                            <DockPanel><TextBlock Style="{StaticResource RowIcon}" Text="&#xE770;"/><TextBlock Text="Système"/></DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource MenuRow}" Tag="network" Click="Item_Click">
+                            <DockPanel><TextBlock Style="{StaticResource RowIcon}" Text="&#xE839;"/><TextBlock Text="Connexions réseau"/></DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource MenuRow}" Tag="settings" Click="Item_Click">
+                            <DockPanel><TextBlock Style="{StaticResource RowIcon}" Text="&#xE713;"/><TextBlock Text="Paramètres"/></DockPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Style="{StaticResource GroupTitle}" Text="Outils"/>
+                <Border Style="{StaticResource GlassCard}" Padding="4">
+                    <StackPanel>
+                        <Button Style="{StaticResource MenuRow}" Tag="taskmgr" Click="Item_Click">
+                            <DockPanel><TextBlock Style="{StaticResource RowIcon}" Text="&#xE9D9;"/><TextBlock Text="Gestionnaire des tâches"/></DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource MenuRow}" Tag="devmgmt" Click="Item_Click">
+                            <DockPanel><TextBlock Style="{StaticResource RowIcon}" Text="&#xE772;"/><TextBlock Text="Gestionnaire de périphériques"/></DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource MenuRow}" Tag="disk" Click="Item_Click">
+                            <DockPanel><TextBlock Style="{StaticResource RowIcon}" Text="&#xEDA2;"/><TextBlock Text="Gestion des disques"/></DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource MenuRow}" Tag="compmgmt" Click="Item_Click">
+                            <DockPanel><TextBlock Style="{StaticResource RowIcon}" Text="&#xE7F4;"/><TextBlock Text="Gestion de l'ordinateur"/></DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource MenuRow}" Tag="events" Click="Item_Click">
+                            <DockPanel><TextBlock Style="{StaticResource RowIcon}" Text="&#xE81C;"/><TextBlock Text="Observateur d'événements"/></DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource MenuRow}" Tag="terminal" Click="Item_Click">
+                            <DockPanel><TextBlock Style="{StaticResource RowIcon}" Text="&#xE756;"/><TextBlock Text="Terminal"/></DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource MenuRow}" Tag="terminal-admin" Click="Item_Click">
+                            <DockPanel><TextBlock Style="{StaticResource RowIcon}" Text="&#xE7EF;"/><TextBlock Text="Terminal (administrateur)"/></DockPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Style="{StaticResource GroupTitle}" Text="Accès rapide"/>
+                <Border Style="{StaticResource GlassCard}" Padding="4">
+                    <StackPanel>
+                        <Button Style="{StaticResource MenuRow}" Tag="explorer" Click="Item_Click">
+                            <DockPanel><TextBlock Style="{StaticResource RowIcon}" Text="&#xE8B7;"/><TextBlock Text="Explorateur de fichiers"/></DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource MenuRow}" Tag="search" Click="Item_Click">
+                            <DockPanel><TextBlock Style="{StaticResource RowIcon}" Text="&#xE721;"/><TextBlock Text="Rechercher"/></DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource MenuRow}" Tag="run" Click="Item_Click">
+                            <DockPanel><TextBlock Style="{StaticResource RowIcon}" Text="&#xE768;"/><TextBlock Text="Exécuter"/></DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource MenuRow}" Tag="desktop" Click="Item_Click">
+                            <DockPanel><TextBlock Style="{StaticResource RowIcon}" Text="&#xE7F8;"/><TextBlock Text="Afficher le bureau"/></DockPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- Alimentation : une rangée de boutons -->
+                <Border Style="{StaticResource GlassCard}" Padding="4" Margin="4,12,4,0">
+                    <UniformGrid Rows="1" Columns="5">
+                        <Button Style="{StaticResource PowerButton}" Tag="lock" Click="Item_Click" ToolTip="Verrouiller" Content="&#xE72E;"/>
+                        <Button Style="{StaticResource PowerButton}" Tag="signout" Click="Item_Click" ToolTip="Se déconnecter" Content="&#xF3B1;"/>
+                        <Button Style="{StaticResource PowerButton}" Tag="sleep" Click="Item_Click" ToolTip="Mettre en veille" Content="&#xE708;"/>
+                        <Button Style="{StaticResource PowerButton}" Tag="restart" Click="Item_Click" ToolTip="Redémarrer" Content="&#xE777;"/>
+                        <Button Style="{StaticResource PowerButton}" Tag="shutdown" Click="Item_Click" ToolTip="Arrêter" Content="&#xE7E8;"/>
+                    </UniformGrid>
+                </Border>
+            </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</local:GlassPanel>

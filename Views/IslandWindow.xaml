@@ -1,0 +1,374 @@
+<Window x:Class="LightStart.IslandWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:LightStart"
+        Title="Dynamic Island newback"
+        Width="260" Height="48"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True" ShowActivated="False"
+        WindowStartupLocation="Manual" UseLayoutRounding="False"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13">
+
+    <Window.Resources>
+        <!-- Verre sombre, quel que soit le thème de Windows : le texte est toujours clair -->
+        <SolidColorBrush x:Key="Fg" Color="#FFF5F5F7"/>
+        <SolidColorBrush x:Key="SubFg" Color="#CCFFFFFF"/>
+        <SolidColorBrush x:Key="Hover" Color="#24FFFFFF"/>
+        <SolidColorBrush x:Key="Line" Color="#1CFFFFFF"/>
+        <SolidColorBrush x:Key="IslandAccent" Color="#FFF5F5F7"/>
+        <SolidColorBrush x:Key="IslandCard" Color="#1FFFFFFF"/>
+        <SolidColorBrush x:Key="IslandBadgeBg" Color="#2EFFFFFF"/>
+        <SolidColorBrush x:Key="IslandBadgeFg" Color="#FFF5F5F7"/>
+        <SolidColorBrush x:Key="IslandPlayBg" Color="#FFF5F5F7"/>
+        <SolidColorBrush x:Key="IslandPlayFg" Color="#FF1A1A1C"/>
+
+        <!-- Commande du lecteur : icône dans un carré arrondi qui apparaît au survol -->
+        <Style x:Key="IslandIcon" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent" RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform><ScaleTransform x:Name="S"/></Grid.RenderTransform>
+                            <Border x:Name="H" CornerRadius="11" Background="{DynamicResource Hover}" Opacity="0"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
+                                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleX" To="0.88" Duration="0:0:0.08"/>
+                                    <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleY" To="0.88" Duration="0:0:0.08"/>
+                                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.18"/>
+                                    <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.18"/>
+                                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Petite flèche (changer de lecteur) -->
+        <Style x:Key="IslandSmall" TargetType="Button" BasedOn="{StaticResource IslandIcon}">
+            <Setter Property="Width" Value="22"/>
+            <Setter Property="Height" Value="22"/>
+            <Setter Property="FontSize" Value="9"/>
+        </Style>
+
+        <!-- Lecture / pause : bouton rond, couleur de la pochette, avec un reflet en haut ; s'enfonce au clic -->
+        <Style x:Key="IslandPlay" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource IslandPlayFg}"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Width" Value="42"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform><ScaleTransform x:Name="S"/></Grid.RenderTransform>
+                            <Border CornerRadius="21" Background="{DynamicResource IslandPlayBg}"/>
+                            <Border CornerRadius="21" BorderThickness="1">
+                                <Border.BorderBrush>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#99FFFFFF" Offset="0"/>
+                                        <GradientStop Color="#00FFFFFF" Offset="0.6"/>
+                                    </LinearGradientBrush>
+                                </Border.BorderBrush>
+                            </Border>
+                            <Border x:Name="Shine" CornerRadius="21" Background="White" Opacity="0"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleX" To="1.05" Duration="0:0:0.15"/>
+                                    <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleY" To="1.05" Duration="0:0:0.15"/>
+                                    <DoubleAnimation Storyboard.TargetName="Shine" Storyboard.TargetProperty="Opacity" To="0.12" Duration="0:0:0.15"/>
+                                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.2"/>
+                                    <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.2"/>
+                                    <DoubleAnimation Storyboard.TargetName="Shine" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleX" To="0.92" Duration="0:0:0.08"/>
+                                    <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleY" To="0.92" Duration="0:0:0.08"/>
+                                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.2"/>
+                                    <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.2"/>
+                                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Puce (choix du projet) -->
+        <Style x:Key="IslandChip" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" CornerRadius="11" Padding="10,4" Background="{DynamicResource IslandCard}"
+                                BorderBrush="{DynamicResource Line}" BorderThickness="1">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#33FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Lumière sur le verre : presque rien en haut (collé à l'écran), vive en bas -->
+        <LinearGradientBrush x:Key="GlassRim" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#0AFFFFFF" Offset="0"/>
+            <GradientStop Color="#33FFFFFF" Offset="0.45"/>
+            <GradientStop Color="#A6FFFFFF" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="GlassEdgeSoft" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#00FFFFFF" Offset="0"/>
+            <GradientStop Color="#04FFFFFF" Offset="0.4"/>
+            <GradientStop Color="#0AFFFFFF" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="GlassHighlight" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#73FFFFFF" Offset="0"/>
+            <GradientStop Color="#1AFFFFFF" Offset="0.5"/>
+            <GradientStop Color="#26FFFFFF" Offset="1"/>
+        </LinearGradientBrush>
+
+        <Style x:Key="EqBar" TargetType="Rectangle">
+            <Setter Property="Width" Value="3"/>
+            <Setter Property="Height" Value="14"/>
+            <Setter Property="RadiusX" Value="1.5"/>
+            <Setter Property="RadiusY" Value="1.5"/>
+            <Setter Property="Margin" Value="1,0"/>
+            <Setter Property="Fill" Value="{DynamicResource IslandAccent}"/>
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+        </Style>
+        <Style x:Key="IslandTime" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource SubFg}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+        </Style>
+    </Window.Resources>
+    <Grid x:Name="Island" RenderTransformOrigin="0.5,0">
+        <Grid.RenderTransform><ScaleTransform x:Name="IslandScale"/></Grid.RenderTransform>
+
+        <!-- ======================= Le verre ======================= -->
+        <!-- Toutes ces couches ont la même forme (voir DrawShape) : accrochée au bord de l'écran, coins du haut inversés -->
+        <!-- 1. Ombre portée, seulement île ouverte : fermée, elle ne doit pas gêner les clics autour -->
+        <Canvas IsHitTestVisible="False">
+            <Path x:Name="ShadowShape" Fill="Black" Opacity="0">
+                <Path.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="8" Direction="270" Opacity="0.55" RenderingBias="Performance"/></Path.Effect>
+            </Path>
+        </Canvas>
+        <Canvas x:Name="GlassLayer" IsHitTestVisible="False">
+            <!-- 2. Ce qu'il y a derrière, flouté (deux images : la nouvelle arrive en fondu sur l'ancienne) -->
+            <Image x:Name="BackOld" Stretch="Fill"/>
+            <Image x:Name="BackNew" Stretch="Fill"/>
+            <!-- 3. Teinte sombre, plus forte près du bord de l'écran (voir ApplyTint) -->
+            <Path x:Name="TintShape" Fill="#FF0A0A0D"/>
+            <!-- 4. Lueur de la couleur de la pochette -->
+            <Path x:Name="Glow" Opacity="0"/>
+            <!-- 5. Reflet doux qui remonte du bas du verre -->
+            <Path x:Name="SheenShape">
+                <Path.Fill>
+                    <RadialGradientBrush Center="0.5,1.15" GradientOrigin="0.5,1.15" RadiusX="0.75" RadiusY="0.75">
+                        <GradientStop Color="#30FFFFFF" Offset="0"/>
+                        <GradientStop Color="#00FFFFFF" Offset="1"/>
+                    </RadialGradientBrush>
+                </Path.Fill>
+            </Path>
+            <!-- 6. Épaisseur du verre : la lumière se plie sur les bords, puis un liseré net -->
+            <Path x:Name="Edge0" StrokeThickness="20" Stroke="{StaticResource GlassEdgeSoft}"/>
+            <Path x:Name="Edge1" StrokeThickness="16" Stroke="{StaticResource GlassEdgeSoft}"/>
+            <Path x:Name="Edge2" StrokeThickness="12" Stroke="{StaticResource GlassEdgeSoft}"/>
+            <Path x:Name="Edge3" StrokeThickness="9" Stroke="{StaticResource GlassEdgeSoft}"/>
+            <Path x:Name="Edge4" StrokeThickness="6" Stroke="{StaticResource GlassEdgeSoft}"/>
+            <Path x:Name="Edge5" StrokeThickness="4" Stroke="{StaticResource GlassEdgeSoft}"/>
+            <Path x:Name="Rim" StrokeThickness="2" Stroke="{StaticResource GlassRim}"/>
+        </Canvas>
+
+        <!-- ======================= Le contenu et la zone de clic ======================= -->
+        <Border x:Name="Pill" Width="140" Height="34" HorizontalAlignment="Center" VerticalAlignment="Top" Background="Transparent"
+                MouseLeftButtonDown="Pill_Down" MouseLeftButtonUp="Pill_Click" MouseLeave="Pill_Leave" Cursor="Hand">
+            <Grid>
+                <!-- Fermée : heure (+ pochette et égaliseur pendant la lecture) -->
+                <Grid x:Name="CompactView" Height="34" VerticalAlignment="Top">
+                    <Border x:Name="MiniCover" Width="22" Height="22" CornerRadius="7" HorizontalAlignment="Left"
+                            Margin="8,0,0,0" BorderBrush="#40FFFFFF" BorderThickness="0.5" Visibility="Collapsed">
+                        <Border.Background><ImageBrush x:Name="MiniCoverBrush" Stretch="UniformToFill"/></Border.Background>
+                    </Border>
+                    <TextBlock x:Name="CompactTime" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Fg}"
+                               FontFamily="Segoe UI Variable Display, Segoe UI" Typography.NumeralAlignment="Tabular"/>
+                    <StackPanel x:Name="EqBars" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                Margin="0,0,12,0" Visibility="Collapsed" Height="14">
+                        <Rectangle x:Name="Eq0" Style="{StaticResource EqBar}"><Rectangle.RenderTransform><ScaleTransform ScaleY="0.3"/></Rectangle.RenderTransform></Rectangle>
+                        <Rectangle x:Name="Eq1" Style="{StaticResource EqBar}"><Rectangle.RenderTransform><ScaleTransform ScaleY="0.3"/></Rectangle.RenderTransform></Rectangle>
+                        <Rectangle x:Name="Eq2" Style="{StaticResource EqBar}"><Rectangle.RenderTransform><ScaleTransform ScaleY="0.3"/></Rectangle.RenderTransform></Rectangle>
+                        <Rectangle x:Name="Eq3" Style="{StaticResource EqBar}"><Rectangle.RenderTransform><ScaleTransform ScaleY="0.3"/></Rectangle.RenderTransform></Rectangle>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Ouverte (au clic) : deux pages côte à côte et leurs points en bas, comme sur un téléphone -->
+                <Grid x:Name="MediaView" Width="464" Height="164" HorizontalAlignment="Center" VerticalAlignment="Top"
+                      Visibility="Collapsed" Opacity="0" PreviewMouseWheel="Pages_MouseWheel">
+                    <StackPanel x:Name="PageDots" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,5"/>
+
+                    <!-- ===== Page 1 : lecteur ===== -->
+                    <Grid x:Name="MediaPage" Margin="22,18,22,0" Height="118" VerticalAlignment="Top">
+                        <Grid.RenderTransform><TranslateTransform x:Name="MediaPageShift"/></Grid.RenderTransform>
+                        <Grid x:Name="MediaInner">
+                            <Grid.RenderTransform><TranslateTransform x:Name="MediaShift"/></Grid.RenderTransform>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Pochette, posée au-dessus du verre -->
+                            <Grid x:Name="CoverHost" Width="116" Height="116" VerticalAlignment="Center" Margin="0,0,18,0">
+                                <Border CornerRadius="18" Background="#FF1C1C20">
+                                    <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="5" Direction="270" Opacity="0.45"/></Border.Effect>
+                                </Border>
+                                <Border x:Name="CoverBox" CornerRadius="18">
+                                    <Border.Background><ImageBrush x:Name="CoverBrush" Stretch="UniformToFill"/></Border.Background>
+                                </Border>
+                                <Border CornerRadius="18" BorderThickness="1" BorderBrush="{StaticResource GlassHighlight}"/>
+                            </Grid>
+
+                            <StackPanel x:Name="NoMedia" Grid.ColumnSpan="2" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed">
+                                <TextBlock Style="{StaticResource Glyph}" Text="&#xE8D6;" FontSize="26" HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource SubFg}"/>
+                                <TextBlock Text="Aucune lecture en cours" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Fg}"
+                                           HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                                <TextBlock Text="Lance une musique ou une vidéo" FontSize="12" Foreground="{DynamicResource SubFg}"
+                                           HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                            </StackPanel>
+
+                            <Grid x:Name="MediaContent" Grid.Column="1">
+                                <!-- Titre + pastille de l'appli (et ‹ 1/2 › s'il y a plusieurs lecteurs) -->
+                                <StackPanel VerticalAlignment="Top">
+                                    <DockPanel>
+                                        <Border x:Name="AppBadge" DockPanel.Dock="Right" CornerRadius="10" Padding="9,2,9,3" Margin="10,2,0,0"
+                                                VerticalAlignment="Top" Background="{DynamicResource IslandBadgeBg}">
+                                            <TextBlock x:Name="AppName" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource IslandBadgeFg}"
+                                                       TextTrimming="CharacterEllipsis" MaxWidth="100"/>
+                                        </Border>
+                                        <Border x:Name="SessionNav" DockPanel.Dock="Right" CornerRadius="11" Background="{DynamicResource IslandCard}"
+                                                Visibility="Collapsed" Margin="8,1,0,0" VerticalAlignment="Top">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Style="{StaticResource IslandSmall}" Content="&#xE76B;" Click="PrevSession_Click" ToolTip="Lecteur précédent"/>
+                                                <TextBlock x:Name="SessionCounter" FontSize="10" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource SubFg}"/>
+                                                <Button Style="{StaticResource IslandSmall}" Content="&#xE76C;" Click="NextSession_Click" ToolTip="Lecteur suivant"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <TextBlock x:Name="TitleText" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Fg}"
+                                                   FontFamily="Segoe UI Variable Display, Segoe UI"
+                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <TextBlock x:Name="ArtistText" FontSize="12.5" Foreground="{DynamicResource SubFg}"
+                                               TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                                </StackPanel>
+
+                                <!-- Temps écoulé, vague, durée -->
+                                <Grid x:Name="TimelinePanel" VerticalAlignment="Top" Margin="0,48,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" MinWidth="30"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto" MinWidth="30"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="ElapsedText" Style="{StaticResource IslandTime}"/>
+                                    <local:WaveProgress x:Name="Wave" Grid.Column="1" Height="18" Margin="4,0" StrokeWidth="4" WaveLength="30" Amplitude="2.4"
+                                                        ShowThumb="False" WaveBrush="{DynamicResource IslandAccent}" TrackBrush="#40FFFFFF"/>
+                                    <TextBlock x:Name="TotalText" Grid.Column="2" HorizontalAlignment="Right" Style="{StaticResource IslandTime}"/>
+                                </Grid>
+
+                                <!-- Commandes -->
+                                <UniformGrid x:Name="ControlsRow" Columns="5" VerticalAlignment="Bottom" Margin="-8,0">
+                                    <Button Style="{StaticResource IslandIcon}" x:Name="ShuffleButton" Content="&#xE8B1;" Click="Shuffle_Click" ToolTip="Aléatoire"/>
+                                    <Button Style="{StaticResource IslandIcon}" Content="&#xE892;" Click="Prev_Click" ToolTip="Précédent" FontSize="18"/>
+                                    <Button Style="{StaticResource IslandPlay}" x:Name="PlayButton" Content="&#xE769;" Click="Play_Click"/>
+                                    <Button Style="{StaticResource IslandIcon}" Content="&#xE893;" Click="Next_Click" ToolTip="Suivant" FontSize="18"/>
+                                    <Button Style="{StaticResource IslandIcon}" x:Name="RepeatButton" Content="&#xE8EE;" Click="Repeat_Click" ToolTip="Répéter"/>
+                                </UniformGrid>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                    <Grid x:Name="WallPage" Margin="22,16,22,0" Height="120" VerticalAlignment="Top" Visibility="Collapsed">
+                        <Grid.RenderTransform><TranslateTransform x:Name="WallShift"/></Grid.RenderTransform>
+                        <DockPanel>
+                            <!-- en-tête : titre + dossier -->
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                                <Button x:Name="WallFolderButton" DockPanel.Dock="Right" Style="{StaticResource IslandChip}" Click="WallFolder_Click"
+                                        ToolTip="Changer de dossier">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE8B7;" FontSize="11" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="WallFolderName" FontSize="11" FontWeight="SemiBold" MaxWidth="160"
+                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Glyph}" Text="&#xEB9F;" FontSize="15" Margin="0,0,8,0" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource IslandAccent}"/>
+                                    <TextBlock Text="Fonds d'écran" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource Fg}" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="WallCount" FontSize="11" Foreground="{DynamicResource SubFg}" Margin="8,2,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <!-- vignettes (molette = défilement horizontal) -->
+                            <Grid>
+                                <ScrollViewer x:Name="WallScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                                              PreviewMouseWheel="WallScroll_MouseWheel" CanContentScroll="False" Margin="-16,0">
+                                    <!-- bords en fondu : les vignettes apparaissent / disparaissent en douceur sur les côtés -->
+                                    <ScrollViewer.OpacityMask>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#00000000" Offset="0"/>
+                                            <GradientStop Color="#FF000000" Offset="0.03"/>
+                                            <GradientStop Color="#FF000000" Offset="0.97"/>
+                                            <GradientStop Color="#00000000" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </ScrollViewer.OpacityMask>
+                                    <StackPanel x:Name="WallStrip" Orientation="Horizontal" Margin="16,0,8,0"/>
+                                </ScrollViewer>
+                                <TextBlock x:Name="WallEmpty" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                           TextAlignment="Center" FontSize="12" Foreground="{DynamicResource SubFg}" TextWrapping="Wrap"/>
+                            </Grid>
+                        </DockPanel>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

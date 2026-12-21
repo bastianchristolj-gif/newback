@@ -1,0 +1,68 @@
+<local:GlassPanel x:Class="LightStart.TrayFlyoutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:LightStart"
+        Title="Applis en arrière-plan"
+        Width="280" Height="200"
+        WindowStyle="None" ResizeMode="CanResize" ShowInTaskbar="False" Topmost="True"
+        WindowStartupLocation="Manual" ShowActivated="True"
+        Background="Transparent" UseLayoutRounding="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
+        Foreground="{DynamicResource Fg}"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome GlassFrameThickness="-1" CaptionHeight="0" ResizeBorderThickness="0"
+                      CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <local:GlassPanel.Resources>
+        <DataTemplate x:Key="TrayAppTemplate">
+            <!-- l'icône seule ; le nom reste dans l'info-bulle et pour les lecteurs d'écran -->
+            <Button Style="{StaticResource GlassAction}" Height="60" Margin="4" ToolTip="{Binding Name}"
+                    AutomationProperties.Name="{Binding Name}" Click="App_Click" MouseRightButtonUp="App_RightClick">
+                <Image Source="{Binding Icon}" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
+            </Button>
+        </DataTemplate>
+    </local:GlassPanel.Resources>
+
+    <Grid ClipToBounds="True">
+        <Canvas x:Name="GlassLayer" IsHitTestVisible="False">
+            <Image x:Name="GlassImage" Stretch="Fill" RenderOptions.BitmapScalingMode="LowQuality"/>
+        </Canvas>
+        <Border x:Name="GlassTint" Background="{DynamicResource Bg}" IsHitTestVisible="False"/>
+        <Border x:Name="GlassSheen" IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#1AFFFFFF" Offset="0"/><GradientStop Color="#00FFFFFF" Offset="0.4"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Border x:Name="GlassEdge" BorderBrush="{DynamicResource GlassPanelEdge}" BorderThickness="1" CornerRadius="8"
+                IsHitTestVisible="False"/>
+
+        <Border x:Name="Root" Background="Transparent" VerticalAlignment="Top">
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="RootTranslate"/>
+            </Border.RenderTransform>
+            <StackPanel Margin="14,16,14,14">
+                <DockPanel Margin="6,0,6,10">
+                    <Border x:Name="CountPill" DockPanel.Dock="Right" Style="{StaticResource GlassCard}" CornerRadius="10"
+                            Margin="0" Padding="8,1,8,2" MinWidth="26">
+                        <TextBlock x:Name="CountText" FontSize="11.5" FontWeight="SemiBold" TextAlignment="Center"
+                                   Foreground="{DynamicResource SubFg}"/>
+                    </Border>
+                    <TextBlock Text="Applis en arrière-plan" Style="{StaticResource SectionTitle}"/>
+                </DockPanel>
+                <ScrollViewer x:Name="AppsScroll" MaxHeight="272" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <!-- la grille (nombre de colonnes) est choisie par ShowApps -->
+                    <ItemsControl x:Name="AppsList" ItemTemplate="{StaticResource TrayAppTemplate}" Focusable="False"/>
+                </ScrollViewer>
+                <TextBlock x:Name="EmptyText" Visibility="Collapsed" Margin="6,2,6,4" TextWrapping="Wrap"
+                           Foreground="{DynamicResource SubFg}" FontSize="12"
+                           Text="Aucune appli en arrière-plan."/>
+                <TextBlock x:Name="HintText" Margin="6,8,6,0" FontSize="11.5" Foreground="{DynamicResource SubFg}"
+                           Text="Clic droit sur une appli : plus d'options"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</local:GlassPanel>

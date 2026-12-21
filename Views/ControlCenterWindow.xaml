@@ -1,0 +1,235 @@
+<local:GlassPanel x:Class="LightStart.ControlCenterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:LightStart"
+        Title="Centre de contrôle newback"
+        Width="372" Height="480"
+        WindowStyle="None" ResizeMode="CanResize" ShowInTaskbar="False" Topmost="True"
+        WindowStartupLocation="Manual" ShowActivated="True"
+        Background="Transparent" UseLayoutRounding="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
+        Foreground="{DynamicResource Fg}"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome GlassFrameThickness="-1" CaptionHeight="0" ResizeBorderThickness="0"
+                      CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <local:GlassPanel.Resources>
+        <!-- Contenu d'une tuile : icône dans la pastille, nom et état à droite -->
+        <Style x:Key="TileGlyph" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+            <Setter Property="DockPanel.Dock" Value="Left"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=ToggleButton}}" Value="True">
+                    <Setter Property="Foreground" Value="White"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="TileLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style x:Key="TileState" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Foreground" Value="{DynamicResource SubFg}"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="Margin" Value="0,1,0,0"/>
+        </Style>
+        <Style x:Key="ActionGlyph" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="Width" Value="Auto"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="ActionLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="{DynamicResource SubFg}"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,6,0,0"/>
+        </Style>
+        <!-- Icône posée au début d'un grand curseur, toujours sur la partie claire -->
+        <Style x:Key="SliderGlyph" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="#FF1A1A1E"/>
+        </Style>
+        <Style x:Key="GlyphHit" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent"><ContentPresenter VerticalAlignment="Center"/></Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </local:GlassPanel.Resources>
+
+    <Grid ClipToBounds="True">
+        <!-- Verre -->
+        <Canvas x:Name="GlassLayer" IsHitTestVisible="False">
+            <Image x:Name="GlassImage" Stretch="Fill" RenderOptions.BitmapScalingMode="LowQuality"/>
+        </Canvas>
+        <Border x:Name="GlassTint" Background="{DynamicResource Bg}" IsHitTestVisible="False"/>
+        <Border x:Name="GlassSheen" IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#1AFFFFFF" Offset="0"/>
+                    <GradientStop Color="#00FFFFFF" Offset="0.4"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Border x:Name="GlassEdge" BorderBrush="{DynamicResource GlassPanelEdge}" BorderThickness="1" CornerRadius="8"
+                IsHitTestVisible="False"/>
+
+        <!-- Contenu -->
+        <Border x:Name="Root" Background="Transparent" VerticalAlignment="Top">
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="RootTranslate"/>
+            </Border.RenderTransform>
+
+            <!-- Une seule grille : 20 px autour, 12 px entre les blocs (chaque bloc a une marge de 6) -->
+            <StackPanel Margin="14">
+
+                <!-- Lecture en cours : seulement s'il y en a une -->
+                <local:MediaPlayerCard x:Name="Player" Margin="6" HideWhenEmpty="True"/>
+
+                <!-- Réglages rapides : seuls ceux que ce PC possède sont affichés (voir ArrangeTiles) -->
+                <Grid x:Name="Tiles">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <ToggleButton x:Name="NetTile" Style="{StaticResource GlassTile}" Tag="ms-settings:network-status" Click="Net_Click" ToolTip="Paramètres réseau">
+                        <DockPanel>
+                            <TextBlock x:Name="NetGlyph" Style="{StaticResource TileGlyph}" Text="&#xE839;"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource TileLabel}" Text="Réseau"/>
+                                <TextBlock x:Name="NetState" Style="{StaticResource TileState}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </ToggleButton>
+                    <ToggleButton x:Name="WifiTile" Style="{StaticResource GlassTile}" Tag="ms-settings:network-wifi" Click="Wifi_Click" MouseRightButtonUp="Tile_RightClick" ToolTip="Clic droit : paramètres Wi-Fi">
+                        <DockPanel>
+                            <TextBlock x:Name="WifiGlyph" Style="{StaticResource TileGlyph}" Text="&#xE701;"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource TileLabel}" Text="Wi-Fi"/>
+                                <TextBlock x:Name="WifiState" Style="{StaticResource TileState}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </ToggleButton>
+                    <ToggleButton x:Name="BluetoothTile" Style="{StaticResource GlassTile}" Tag="ms-settings:bluetooth" Click="Bluetooth_Click" MouseRightButtonUp="Tile_RightClick" ToolTip="Clic droit : paramètres Bluetooth">
+                        <DockPanel>
+                            <TextBlock x:Name="BluetoothGlyph" Style="{StaticResource TileGlyph}" Text="&#xE702;"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource TileLabel}" Text="Bluetooth"/>
+                                <TextBlock x:Name="BluetoothState" Style="{StaticResource TileState}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </ToggleButton>
+                    <ToggleButton x:Name="DarkTile" Style="{StaticResource GlassTile}" Tag="ms-settings:colors" Click="Dark_Click" MouseRightButtonUp="Tile_RightClick" ToolTip="Clic droit : couleurs">
+                        <DockPanel>
+                            <TextBlock x:Name="DarkGlyph" Style="{StaticResource TileGlyph}" Text="&#xE708;"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource TileLabel}" Text="Mode sombre"/>
+                                <TextBlock x:Name="DarkState" Style="{StaticResource TileState}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </ToggleButton>
+                    <ToggleButton x:Name="BatteryTile" Style="{StaticResource GlassTile}" Tag="ms-settings:batterysaver" Click="Battery_Click" ToolTip="Batterie et économiseur d'énergie">
+                        <DockPanel>
+                            <TextBlock x:Name="BatteryGlyph" Style="{StaticResource TileGlyph}" Text="&#xE83F;"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource TileLabel}" Text="Batterie"/>
+                                <TextBlock x:Name="BatteryState" Style="{StaticResource TileState}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </ToggleButton>
+                </Grid>
+
+                <!-- Luminosité (écran intégré) -->
+                <Border x:Name="BrightnessRow" Style="{StaticResource GlassCard}" Margin="6" Padding="16,12,16,16" Visibility="Collapsed">
+                    <StackPanel>
+                        <DockPanel Height="24" Margin="0,0,0,8">
+                            <TextBlock x:Name="BrightnessValue" DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="12"
+                                       Foreground="{DynamicResource SubFg}" Typography.NumeralAlignment="Tabular"/>
+                            <TextBlock Text="Luminosité" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <Grid>
+                            <Slider x:Name="BrightnessSlider" Style="{StaticResource GlassSlider}" Minimum="0" Maximum="100"
+                                    SmallChange="2" LargeChange="10" ValueChanged="Brightness_Changed"/>
+                            <TextBlock Style="{StaticResource SliderGlyph}" Text="&#xE706;" HorizontalAlignment="Left"
+                                       VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Son -->
+                <Border Style="{StaticResource GlassCard}" Margin="6" Padding="16,12,16,16">
+                    <StackPanel>
+                        <DockPanel Height="24" Margin="0,0,0,8">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource MediaButton}" Width="24" Height="24" Margin="4,0,-6,0"
+                                    ToolTip="Sortie audio et paramètres du son" Tag="ms-settings:sound" Click="Link_Click">
+                                <TextBlock Style="{StaticResource Glyph}" Text="&#xE76C;" FontSize="10" Width="Auto"
+                                           Foreground="{DynamicResource SubFg}"/>
+                            </Button>
+                            <TextBlock x:Name="VolumeValue" DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="12"
+                                       Foreground="{DynamicResource SubFg}" Typography.NumeralAlignment="Tabular"/>
+                            <TextBlock Text="Son" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <Grid>
+                            <Slider x:Name="VolumeSlider" Style="{StaticResource GlassSlider}" Minimum="0" Maximum="100"
+                                    SmallChange="2" LargeChange="10" ValueChanged="Volume_Changed"/>
+                            <Button Style="{StaticResource GlyphHit}" HorizontalAlignment="Left" Width="36" Height="36"
+                                    ToolTip="Couper / rétablir le son" Click="Mute_Click">
+                                <TextBlock x:Name="VolumeGlyph" Style="{StaticResource SliderGlyph}" Text="&#xE767;"/>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Actions -->
+                <UniformGrid Columns="4">
+                    <Button Style="{StaticResource GlassAction}" Tag="ms-screenclip:" Click="Link_Click" ToolTip="Capture d'écran">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource ActionGlyph}" Text="&#xE722;"/>
+                            <TextBlock Style="{StaticResource ActionLabel}" Text="Capture"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource GlassAction}" Click="Project_Click" ToolTip="Projeter sur un autre écran">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource ActionGlyph}" Text="&#xE7F4;"/>
+                            <TextBlock Style="{StaticResource ActionLabel}" Text="Projeter"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource GlassAction}" Tag="ms-settings:" Click="Link_Click" ToolTip="Paramètres de Windows">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource ActionGlyph}" Text="&#xE713;"/>
+                            <TextBlock Style="{StaticResource ActionLabel}" Text="Windows"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource GlassAction}" Click="LightStartSettings_Click" ToolTip="Paramètres de newback">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource ActionGlyph}" Text="&#xE771;"/>
+                            <TextBlock Style="{StaticResource ActionLabel}" Text="newback"/>
+                        </StackPanel>
+                    </Button>
+                </UniformGrid>
+            </StackPanel>
+        </Border>
+    </Grid>
+</local:GlassPanel>
