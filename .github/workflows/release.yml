@@ -1,0 +1,50 @@
+# Compile newback et publie la release de la version en cours (Directory.Build.props) avec l'installateur, à chaque envoi sur main
+# (ou à la demande : onglet Actions → Release → Run workflow).
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Numéro de version
+        id: v
+        shell: pwsh
+        run: |
+          $n = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          "version=$n" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Compilation de newback.exe
+        run: dotnet publish newback.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:PublishReadyToRun=true -o publish
+
+      - name: Création de l'installateur
+        run: |
+          dotnet build installer\Setup.csproj -c Release -o installer\obj\sortie
+          New-Item -ItemType Directory -Force setup
+          Copy-Item installer\obj\sortie\newback-Setup.exe setup\newback-Setup.exe
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.version }}
+          name: newback ${{ steps.v.outputs.version }}
+          make_latest: true
+          files: setup/newback-Setup.exe
+          body: |
+            **newback ${{ steps.v.outputs.version }}** — menu Démarrer, barre des tâches, centre de contrôle et Dynamic Island pour Windows 10 / 11.
+
+            Télécharge **newback-Setup.exe** ci-dessous et lance-le : installation pour ton compte, sans droits administrateur.
+            Si « .NET 11 Desktop Runtime » manque, l'installateur l'installe (ou ouvre la page de téléchargement).
