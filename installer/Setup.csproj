@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Installateur de newback. En .NET Framework 4.7.2 (toujours présent dans Windows 10 et 11) :
+       il doit démarrer même quand .NET 11 manque encore. Compiler newback dans publish\ avant (voir build.bat). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net472</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Newback.Setup</RootNamespace>
+    <AssemblyName>newback-Setup</AssemblyName>
+    <AssemblyTitle>Installation de newback</AssemblyTitle>
+    <Product>newback</Product>
+    <Company>newback</Company>
+    <ApplicationIcon>..\Assets\newback.ico</ApplicationIcon>
+    <ApplicationManifest>setup.manifest</ApplicationManifest>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <AppExe>$(MSBuildThisFileDirectory)..\publish\newback.exe</AppExe>
+    <PackedExe>$(MSBuildThisFileDirectory)obj\newback.exe.gz</PackedExe>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="newback.SetupTests" />
+    <Resource Include="..\Assets\Logo.png" Link="Logo.png" />
+    <EmbeddedResource Include="LICENCE.txt" LogicalName="LICENCE.txt" />
+    <EmbeddedResource Include="..\README.md" LogicalName="README.md" />
+  </ItemGroup>
+
+  <Target Name="PackApp" BeforeTargets="AssignTargetPaths">
+    <Error Condition="!Exists('$(AppExe)')" Text="Compile d'abord newback dans publish\ (build.bat s'en occupe)." />
+    <Exec Command="powershell -NoProfile -Command &quot;$i=[IO.File]::OpenRead('$(AppExe)'); $o=[IO.File]::Create('$(PackedExe)'); $z=New-Object IO.Compression.GZipStream $o,([IO.Compression.CompressionLevel]::Optimal); $i.CopyTo($z); $z.Dispose(); $o.Dispose(); $i.Dispose()&quot;" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(PackedExe)" LogicalName="newback.exe.gz" WithCulture="false" />
+    </ItemGroup>
+  </Target>
+
+</Project>

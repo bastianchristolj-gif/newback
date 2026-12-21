@@ -1,0 +1,39 @@
+﻿CONTRAT DE LICENCE UTILISATEUR FINAL (CLUF) — newback V1
+
+Veuillez lire attentivement ce contrat avant d'installer newback. En installant ou en utilisant newback, vous acceptez d'être lié par ses conditions. Si vous ne les acceptez pas, n'installez pas newback.
+
+1. OBJET
+Le présent contrat est conclu entre vous (l'« Utilisateur ») et l'auteur de newback (l'« Auteur »). Il définit les conditions dans lesquelles vous pouvez utiliser le logiciel newback, son installateur, sa documentation et ses mises à jour (le « Logiciel »).
+
+2. LICENCE ACCORDÉE
+L'Auteur vous accorde une licence personnelle, non exclusive, non transférable et révocable, pour installer et utiliser le Logiciel sur les ordinateurs dont vous êtes le propriétaire ou l'utilisateur principal, pour un usage strictement personnel et non commercial.
+
+3. RESTRICTIONS
+Sauf accord écrit préalable de l'Auteur, il est interdit :
+  a) de copier, reproduire ou distribuer le Logiciel, en tout ou en partie, en dehors de la copie nécessaire à son installation ;
+  b) de vendre, revendre, louer, prêter, sous-licencier ou mettre à disposition le Logiciel, gratuitement ou contre rémunération ;
+  c) de publier ou partager le Logiciel ou son installateur (sites de téléchargement, réseaux sociaux, forums, services de partage de fichiers…) ;
+  d) de modifier, adapter, traduire, décompiler, désassembler ou faire de l'ingénierie inverse du Logiciel, sauf dans les limites autorisées par la loi ;
+  e) de supprimer ou modifier les mentions de propriété, le nom ou le logo du Logiciel ;
+  f) de contourner tout dispositif de protection du Logiciel ;
+  g) d'utiliser le Logiciel pour créer un produit concurrent.
+
+4. PROPRIÉTÉ INTELLECTUELLE
+Le Logiciel est protégé par le droit d'auteur et les lois sur la propriété intellectuelle. Il vous est concédé en licence, et non vendu. L'Auteur reste seul propriétaire du Logiciel, de son code, de son nom, de son logo et de tous les droits qui s'y rattachent.
+
+5. MODIFICATIONS DU SYSTÈME
+Le Logiciel modifie l'apparence et le comportement de Windows (menu Démarrer, barre des tâches, menus contextuels, réglages de Windows Terminal…). Vous pouvez à tout moment quitter le Logiciel ou le désinstaller pour retrouver l'interface d'origine de Windows.
+
+6. ABSENCE DE GARANTIE
+Le Logiciel est fourni « en l'état », sans garantie d'aucune sorte, expresse ou implicite, notamment de bon fonctionnement, d'absence d'erreurs ou d'adéquation à un usage particulier, dans la limite permise par la loi.
+
+7. LIMITATION DE RESPONSABILITÉ
+Dans la limite permise par la loi, l'Auteur ne pourra être tenu responsable d'aucun dommage direct ou indirect (perte de données, panne, perte d'exploitation…) résultant de l'utilisation ou de l'impossibilité d'utiliser le Logiciel.
+
+8. RÉSILIATION
+Ce contrat prend effet à l'installation du Logiciel. Il prend fin automatiquement si vous ne respectez pas l'une de ses conditions. Vous devez alors cesser d'utiliser le Logiciel et le désinstaller.
+
+9. DROIT APPLICABLE
+Ce contrat est soumis au droit français. Tout litige relatif à son interprétation ou à son exécution relève des tribunaux français compétents, sous réserve des règles protectrices dont bénéficient les consommateurs.
+
+© newback. Tous droits réservés.
