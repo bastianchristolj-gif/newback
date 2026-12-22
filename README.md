@@ -3,7 +3,27 @@
 Un menu Démarrer **et** un centre de contrôle de remplacement pour Windows 10 / 11.
 L'appli est légère, moderne, gratuite et utilise un effet verre.
 
-![Aperçu de newback](docs/apercu.png)
+![Barre des tâches](docs/barre.png)
+
+<table>
+  <tr>
+    <td rowspan="2"><img src="docs/demarrer.png" alt="Menu Démarrer" width="430"></td>
+    <td><img src="docs/centre.png" alt="Centre de contrôle" width="300"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/arriere-plan.png" alt="Applis en arrière-plan" width="268"></td>
+  </tr>
+</table>
+
+### Dynamic Island
+
+<p><img src="docs/ile.png" alt="Île fermée"></p>
+<p><img src="docs/ile-lecteur.png" alt="Île ouverte sur le lecteur"></p>
+<p><img src="docs/ile-fonds.png" alt="Île ouverte sur les fonds d'écran"></p>
+
+### Lecteur de musique
+
+<p><img src="docs/lecteur.png" alt="Lecteur de musique"></p>
 
 ## Installer
 
@@ -150,7 +170,7 @@ L'installateur :
 - installe newback pour l'utilisateur courant (sans droits administrateur), avec un raccourci dans le menu Démarrer ;
 - propose le lancement au démarrage de Windows et une icône sur le Bureau ;
 - installe « .NET 11 Desktop Runtime » avec winget s'il manque, et n'en parle pas s'il est déjà là ;
-- met à jour les versions installées avec l'ancien installateur (Inno Setup, jusqu'à la 1.1) ;
+- met à jour les versions installées avec l'ancien installateur (Inno Setup) ;
 - ferme proprement newback avant une mise à jour ou une désinstallation (la barre de Windows revient).
 
 L'exe publié est petit (il utilise le runtime .NET 11 installé). Pour un exe qui tourne sans rien installer,
